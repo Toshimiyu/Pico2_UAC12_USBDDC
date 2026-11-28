@@ -96,6 +96,7 @@ USB mute and unmute apply an approximately 5 ms linear gain ramp to incoming PCM
 - Place per-slot fade-out buffers in the same SRAM bank as the DMA transmit buffers. Reserve the slot while DMA is using it to prevent reuse during fade-out preparation, and use a separate zero buffer for ordinary silence output
 - When `USB_AUDIO_ENABLE_STOP_FADE` is enabled, stop-fade processing remains in a dedicated exceptional path inside the DMA IRQ
 - Hardware playback checks with Windows (ASIO4ALL/WASAPI) and Android's standard USB audio driver produced no audible noise. During the Android check, silence and UF/OF counters also remained at zero
+- Change the 11-band spectrum analyzer to average power within each band and align the FFT and low-frequency Goertzel paths
 - Bump the firmware version to v2.7. The Diagnostics screen shows `v2.7` for normal builds, `v2.7T` for `USB_BRINGUP_LEVEL=3`, and `v2.7A` for Level 4
 - **Implement change-detection logic in CDC diagnostic logs**
   - Periodic log (100 ms): Record only when host rate, feedback rate, ring level, underflow, or USB state changes; omit log rows when no change is detected
