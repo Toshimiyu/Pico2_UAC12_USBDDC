@@ -76,6 +76,7 @@ static uint16_t first_bin[SUPPORTED_RATE_COUNT];
 static uint16_t last_bin[SUPPORTED_RATE_COUNT];
 static uint16_t fb_bin[SUPPORTED_RATE_COUNT][SPECTRUM_BAND_COUNT];
 static float fb_gain[SUPPORTED_RATE_COUNT][SPECTRUM_BAND_COUNT];
+static float a_weight_power_gain[SPECTRUM_BAND_COUNT];
 
 static uint8_t power_to_level_lut[DB_LUT_EXP_COUNT][DB_LUT_MANTISSA_COUNT];
 static float hann_sum;
@@ -86,22 +87,16 @@ static int8_t processing_index = -1;
 static uint8_t processing_rate; // rate tables latched at the start of a frame (left and right use the same)
 static uint8_t active_rate_index = 0;
 
-// Band boundaries for the nominal centers 63, 125, 250, 500, 1k, 2k, 4k,
-// 8k, 12k, 16k, and 20k Hz.
+// Geometric band boundaries around the ISO 266 nominal center frequencies.
+static const float band_centers[SPECTRUM_BAND_COUNT] = {
+    63.0f, 125.0f, 250.0f, 500.0f, 1000.0f, 2000.0f,
+    4000.0f, 8000.0f, 12500.0f, 16000.0f, 20000.0f
+};
+
 static const float band_edges[SPECTRUM_BAND_COUNT + 1] =
 {
-45.0f,    // Band 0  ( 63Hz) lower bound.
-88.0f,    // Band 1  (125Hz) lower bound / Band 0 upper bound.
-177.0f,   // Band 2  (250Hz) lower bound / Band 1 upper bound.
-354.0f,   // Band 3  (500Hz) lower bound / Band 2 upper bound.
-707.0f,   // Band 4  (  1kHz) lower bound / Band 3 upper bound.
-1414.0f,  // Band 5  (  2kHz) lower bound / Band 4 upper bound.
-2828.0f,  // Band 6  (  4kHz) lower bound / Band 5 upper bound.
-5657.0f,  // Band 7  (  8kHz) lower bound / Band 6 upper bound.
-9800.0f,  // Band 8  ( 12kHz) lower bound / Band 7 upper bound.
-13900.0f, // Band 9  ( 16kHz) lower bound / Band 8 upper bound.
-17900.0f, // Band 10 ( 20kHz) lower bound / Band 9 upper bound.
-22000.0f  // Band 10 ( 20kHz) upper bound.
+    44.72f, 88.74f, 176.78f, 353.55f, 707.11f, 1414.21f,
+    2828.43f, 5656.85f, 10000.0f, 14142.14f, 17888.54f, 22360.68f
 };
 
 static inline float low_goertzel_window_at(uint16_t pos, uint8_t stride)
@@ -164,10 +159,9 @@ for (uint16_t bin = 0; bin < FFT_BINS; ++bin) {
     counts[band]++;
 }
 
-// 2) Per-bin coefficient = normalization^2 x A-weighting^2 (x 1 / bin count when averaging).
+// 2) Per-bin coefficient = normalization^2 x center A-weighting^2 (x 1 / bin count when averaging).
 for (uint16_t bin = first_bin[rate]; bin < last_bin[rate]; ++bin) {
-    const float a = a_weight_gain((float)bin * bin_hz);
-    float gain = normalization * normalization * a * a;
+    float gain = normalization * normalization * a_weight_power_gain[bin_band[rate][bin]];
 #if SPECTRUM_BAND_AVERAGE
 gain /= (float)counts[bin_band[rate][bin]];
 #endif
@@ -180,20 +174,23 @@ for (uint8_t band = 0; band < SPECTRUM_BAND_COUNT; ++band) {
     fb_gain[rate][band] = 0.0f;
     if (counts[band] != 0) continue;
 
-    const float center = sqrtf(band_edges[band] * band_edges[band + 1]);
-    uint16_t bin = (uint16_t)(center / bin_hz + 0.5f);
+    uint16_t bin = (uint16_t)(band_centers[band] / bin_hz + 0.5f);
     if (bin < 1) bin = 1;
     if (bin >= FFT_BINS) bin = FFT_BINS - 1;
     /* Clamp the fallback bin to the valid FFT range. */
-    const float a = a_weight_gain(center);
     fb_bin[rate][band] = bin;
-    fb_gain[rate][band] = normalization * normalization * a * a;
+    fb_gain[rate][band] = normalization * normalization * a_weight_power_gain[band];
 }
 }
 
 void spectrum_init(void)
 {
 if (arm_rfft_fast_init_f32(&fft, FFT_LEN) != ARM_MATH_SUCCESS) return;
+
+for (uint8_t band = 0; band < SPECTRUM_BAND_COUNT; ++band) {
+    const float a = a_weight_gain(band_centers[band]);
+    a_weight_power_gain[band] = a * a;
+}
 
 // Create the Hann window table in RAM (computed once at startup).
 hann_sum = 0.0f;
@@ -263,9 +260,8 @@ if (low_goertzel_enabled) {
         uint8_t band = 0;
         while (band + 1 < LOW_BAND_COUNT && frequency >= band_edges[band + 1]) ++band;
         const float omega = 6.28318530718f * frequency / (float)sample_rate;
-        const float a = a_weight_gain(frequency);
         low_goertzel_coeff[index] = 2.0f * cosf(omega);
-        low_goertzel_gain[index] = normalization_power * a * a;
+        low_goertzel_gain[index] = normalization_power * a_weight_power_gain[band];
         low_goertzel_band[index] = band;
         low_goertzel_band_bin_count[band]++;
     }
@@ -433,7 +429,8 @@ return (uint32_t)(
     sizeof(low_goertzel_window_stride) + sizeof(low_goertzel_bin_count) +
     sizeof(low_goertzel_enabled) + sizeof(bin_gain) + sizeof(bin_band) +
     sizeof(first_bin) + sizeof(last_bin) + sizeof(fb_bin) + sizeof(fb_gain) +
-    sizeof(power_to_level_lut) + sizeof(hann_sum) + sizeof(fft) + sizeof(initialized) +
+    sizeof(a_weight_power_gain) + sizeof(power_to_level_lut) + sizeof(hann_sum) +
+    sizeof(fft) + sizeof(initialized) +
     sizeof(discard_next_frame) + sizeof(processing_index) + sizeof(processing_rate) +
     sizeof(active_rate_index));
 }

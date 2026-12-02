@@ -2,7 +2,7 @@
 
 [English](README_EN.md) | [日本語](README.md)
 
-**Current version: v2.7**
+**Current version: v2.8**
 
 ## Description
 
@@ -88,6 +88,12 @@ USB mute and unmute apply an approximately 5 ms linear gain ramp to incoming PCM
 
 <details>
 <summary>Show version history</summary>
+
+### V2.8
+
+- Revise the 11 band center frequencies and boundaries, and use each band's center frequency for A-weighting
+- Abbreviate the 12.5 kHz band as `12k` on screen only; its center frequency and calculations remain at 12.5 kHz
+- Update the firmware version to v2.8. The Diagnostics screen shows `v2.8` for normal builds, `v2.8T` for Level 3, and `v2.8A` for Level 4
 
 ### V2.7
 
@@ -328,7 +334,7 @@ Pico2 + Pico Audio Pack (PCM5100A) + Pico Display Pack 2.0
 
 ## Display and Diagnostics
 
-In normal builds, use X to cycle through Boot, Playback, Diagnostics, and Feedback Monitor. CDC diagnostic builds (`USB_BRINGUP_LEVEL=3`) disable FFT display and processing, switch from Boot to Diagnostics after startup, and use X to cycle through Diagnostics, Feedback Monitor, and Playback Start Log. Level 4 keeps CDC diagnostics and FFT enabled; X cycles through Diagnostics, Feedback Monitor, Playback Start Log, and Playback (FFT display). The Diagnostics screen's Version field identifies the build: normal builds show `v2.7`, Level 3 shows `v2.7T`, and Level 4 shows `v2.7A`, so photos can distinguish them. On the Diagnostics screen, A/B navigate USB event history, A+B toggles audio-state history, and holding Y for 3 seconds resets diagnostic values and USB event history. For screen details, event symbols, and anomaly codes, see the [diagnostic event reference](docs/DIAGNOSTICS_EN.md).
+In normal builds, use X to cycle through Boot, Playback, Diagnostics, and Feedback Monitor. CDC diagnostic builds (`USB_BRINGUP_LEVEL=3`) disable FFT display and processing, switch from Boot to Diagnostics after startup, and use X to cycle through Diagnostics, Feedback Monitor, and Playback Start Log. Level 4 keeps CDC diagnostics and FFT enabled; X cycles through Diagnostics, Feedback Monitor, Playback Start Log, and Playback (FFT display). The Diagnostics screen's Version field identifies the build: normal builds show `v2.8`, Level 3 shows `v2.8T`, and Level 4 shows `v2.8A`, so photos can distinguish them. On the Diagnostics screen, A/B navigate USB event history, A+B toggles audio-state history, and holding Y for 3 seconds resets diagnostic values and USB event history. For screen details, event symbols, and anomaly codes, see the [diagnostic event reference](docs/DIAGNOSTICS_EN.md).
 
 ## Supported Operating Systems
 
@@ -454,10 +460,10 @@ Display Device:
 
 - Pico Display Pack 2.0
 
-From left to right, the bands cover 45–88, 88–177, 177–354,
-354–707, 707–1414 Hz, and 1.414–2.828, 2.828–5.657,
-5.657–9.8, 9.8–13.9, 13.9–17.9, and 17.9–22 kHz.
-The screen labels are not exact band center frequencies.
+From left to right, the nominal center frequencies selected from ISO 266:1997
+are 63, 125, 250, and 500 Hz, followed by 1, 2, 4, 8, 12.5, 16, and 20 kHz.
+A-weighting correction values are precomputed at these same center frequencies.
+The 12.5 kHz band is abbreviated as `12k` on screen only; its center frequency and calculations remain at 12.5 kHz.
 
 ### FFT Configuration
 
