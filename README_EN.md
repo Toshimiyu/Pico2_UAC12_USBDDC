@@ -51,7 +51,7 @@ Build with the repository's bundled TinyUSB (reported version 0.21.0). The Pico 
 
 UAC2 `CLK_VALID` remains 1 during a rate change, while sample-rate GET_CUR reports the requested rate. Host compatibility of this combination has not been verified.
 
-The PID allocation for the current USB identifier `0x2e8a:0xfede` is unconfirmed. Before distribution, check [Raspberry Pi's PID allocation process](https://github.com/raspberrypi/usb-pid) and obtain the necessary allocation.
+The USB identifier is VID: `0x2E8A` / PID: `0xFEDE`. Formal PID allocation (registration) for this project has not been confirmed; these values are used provisionally. Before distribution, check [Raspberry Pi's PID allocation process](https://github.com/raspberrypi/usb-pid) and obtain the necessary allocation.
 
 Use UAC1 mode on Android. Noise during playback through the standard driver is under investigation. UAC2 mode is intended for Windows. See [Supported Operating Systems](#supported-operating-systems) for details.
 

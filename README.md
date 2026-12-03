@@ -51,7 +51,7 @@ PCM不足時は最後のサンプルからサンプルレートに応じた約5m
 
 UAC2の`CLK_VALID`はレート切替中も1を返し、サンプルレートのGET_CURは切替要求中の値を返します。この組み合わせのホスト互換性は未検証です。
 
-現在のUSB識別子 `0x2e8a:0xfede` のPID割り当ては未確認です。配布前に[Raspberry PiのPID割り当て](https://github.com/raspberrypi/usb-pid)を確認し、必要な割り当てを取得してください。
+USB識別子は VID: `0x2E8A` / PID: `0xFEDE` です。本プロジェクト向けの正式なPID割り当て（登録）は確認されておらず、暫定的に使用しています。配布前に[Raspberry PiのPID割り当て](https://github.com/raspberrypi/usb-pid)を確認し、必要な割り当てを取得してください。
 
 AndroidではUAC1モードを使用してください。標準ドライバー経由での再生時に発生するノイズは調査中です。UAC2モードはWindows向けです。詳しくは「対応OS」を参照してください。
 
