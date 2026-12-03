@@ -2,7 +2,7 @@
 
 [English](README_EN.md) | [日本語](README.md)
 
-**Current version: v2.8**
+**Current version: v2.8 (official release)**
 
 ## Description
 
@@ -94,6 +94,7 @@ USB mute and unmute apply an approximately 5 ms linear gain ramp to incoming PCM
 - Revise the 11 band center frequencies and boundaries, and use each band's center frequency for A-weighting
 - Abbreviate the 12.5 kHz band as `12k` on screen only; its center frequency and calculations remain at 12.5 kHz
 - Update the firmware version to v2.8. The Diagnostics screen shows `v2.8` for normal builds, `v2.8T` for Level 3, and `v2.8A` for Level 4
+- Adopt v2.8 as the official release on 2026-12-03 without changing the version number. A UAC2 `v2.8T` diagnostic build played the same track for about two minutes in each format. No audible pops were reported and the log's `UNDERFLOW_COUNT` remained 0; perceived wavering was inconclusive. Tested formats: 16-bit at 44.1/48/88.2/96/176.4/192 kHz, and 24/32-bit at 44.1/48/88.2/96 kHz. Original log: [teraterm202612032044.log](Measurement_Data/Ver8_20261203/teraterm202612032044.log)
 
 ### V2.7
 
